@@ -1,30 +1,46 @@
-# Job Alert Bot
+# Job Radar Portal
 
-A Telegram bot and Mini App that collects internship and junior IT jobs from websites and Telegram channels,
-then sends them to students on a schedule each person chooses.
+A Telegram bot and Mini App that collects internship and junior IT jobs from websites and Telegram channels, then sends them to students on a schedule each person chooses. There are help a lot of students that study in Cambodia uni make it easy way to find thire dream job with notification provide by telegram bot fasted notice.
+
+## Table of Contents
+
+- [Overview](#overview)
+  - [Features](#features)
+  - [How It Works](#how-it-works)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Configuration](#configuration)
+  - [Running Locally](#running-locally)
+  - [Local Telegram Setup](#local-telegram-setup)
+- [Usage](#usage)
+  - [Bot Commands](#bot-commands)
+  - [Adding Sources](#adding-sources)
+- [Deployment](#deployment)
+  - [Telegram Serverless](#telegram-serverless)
+- [Development](#development)
+  - [Available Commands](#available-commands)
+  - [Design Decisions](#design-decisions)
+- [Known Limitations and Roadmap](#known-limitations-and-roadmap)
+
+---
+
+## Overview
+
+### Features
 
 - **Bot:** `/start`, `/jobs`, `/pause`, `/resume`, plus job alerts and morning digests.
 - **Mini App:** job feed, job details with a link to the original post, filters, schedule and sources.
 - **Many users:** every site is scanned once; each user has their own filters and schedule.
 
-## How it works
+### How It Works
 
-```
- websites / Telegram channels
-            │  (scraped every 15 min, politely, obeying robots.txt)
-            ▼
-   ┌─────────────────┐   classify level + category   ┌────────────────┐
-   │  scanSources    │ ────────────────────────────▶ │   PostgreSQL   │
-   └─────────────────┘                               └───────┬────────┘
-                                                             │
-   ┌──────────────────────┐   match each user's filters      │
-   │ sendDueNotifications │ ◀────────────────────────────────┤
-   └──────────┬───────────┘                                  │
-              ▼                                              ▼
-       Telegram messages                        Express API  ◀──▶  Mini App (React)
-```
+<p align="center">
+  <img src="./architecture.svg" alt="Architecture diagram: websites and Telegram channels are scanned by scanSources into PostgreSQL; sendDueNotifications matches each user's filters and sends Telegram messages; the Express API serves the React Mini App" width="900">
+</p>
 
-## Folder guide
+## Project Structure
 
 ```
 server/
@@ -46,50 +62,88 @@ web/
   src/components/             one file per screen or control
   src/hooks/                  data loading and settings state
   src/lib/                    API client, types, small helpers
+tgcloud/
+  schema.js                   Telegram Serverless SQLite schema
+  endpoints/                  Mini App backend functions
+  handlers/                   Telegram update handlers
+  tasks/                      scheduled scans, alerts and cleanup
+  lib/                        Serverless-compatible domain and data code
 ```
 
 Files named `*.test.ts` sit next to the code they test.
 
-## Quick start
+## Getting Started
 
-You need Node.js 20.6 or newer and Docker (or any PostgreSQL 14+).
+### Prerequisites
 
-1. `npm install`
-2. `docker compose up -d` (starts PostgreSQL)
-3. `cp server/.env.example server/.env` and fill it in (see "Telegram setup" below)
-4. `npm run migrate`
-5. `npm run dev:server` in one terminal and `npm run dev:web` in another
+- Node.js 20.6 or newer
+- Docker (or any PostgreSQL 14+)
 
-To try the web app in a normal browser, set `ALLOW_DEV_AUTH=true` in `server/.env` and open http://localhost:5173.
-**Never enable this in production.** Inside Telegram the app is verified with Telegram's signature instead.
+### Installation
 
-### Telegram setup
+```bash
+npm install
+docker compose up -d        # starts PostgreSQL
+```
+
+### Configuration
+
+Copy the example environment file and fill it in:
+
+```bash
+cp server/.env.example server/.env
+```
+
+| Variable             | Description                                                             |
+| -------------------- | ----------------------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN` | Bot token from [@BotFather](https://t.me/BotFather)                     |
+| `MINI_APP_URL`       | Public HTTPS address of the Mini App                                    |
+| `ADMIN_TELEGRAM_IDS` | Telegram user IDs allowed to add and remove sources                     |
+| `ALLOW_DEV_AUTH`     | Set to `true` to use the web app in a normal browser during development |
+
+> **Warning:** Never enable `ALLOW_DEV_AUTH` in production. Inside Telegram, the app is verified with Telegram's signature instead.
+
+### Running Locally
+
+```bash
+npm run migrate             # create the database tables
+npm run dev:server          # terminal 1
+npm run dev:web             # terminal 2
+```
+
+To try the web app in a normal browser, set `ALLOW_DEV_AUTH=true` in `server/.env` and open <http://localhost:5173>.
+
+### Local Telegram Setup
 
 1. Talk to [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token into `TELEGRAM_BOT_TOKEN`.
-2. Copy `server/.env.example` to `server/.env`, fill in `TELEGRAM_BOT_TOKEN`, then run `./start-mini-app.sh`. The script starts PostgreSQL, builds the Mini App, opens a temporary HTTPS tunnel, runs migrations, and starts the bot and server. It prints the Mini App URL when ready.
+2. Mini Apps need a public HTTPS address. For local testing, run `npm run build`, then `cloudflared tunnel --url http://localhost:3000` (or ngrok), and put the address in `MINI_APP_URL`.
+3. Put your own Telegram ID in `ADMIN_TELEGRAM_IDS` (ask [@userinfobot](https://t.me/userinfobot)). Admins can add and remove sources.
 
-   You need Docker and `cloudflared` installed. Set `PORT` in your shell if you want to use a port other than `3000`.
+## Usage
 
-   To start the pieces manually, Mini Apps need a public HTTPS address. For local testing:
-   - Run `npm run build` once so the backend can serve the Mini App files.
-   - Start a temporary tunnel with `cloudflared tunnel --url http://localhost:3000` and leave that terminal open.
-   - Copy the `https://....trycloudflare.com` address printed by cloudflared into `MINI_APP_URL` in `server/.env`.
-   - Start or restart the backend with `npm run dev:server`. It reads `MINI_APP_URL` at startup and sets the bot's
-     Mini App menu button to that address.
-   - Open the bot in Telegram and send `/start`.
+### Bot Commands
 
-   The tunnel URL only works while both the tunnel and backend are running. A new temporary tunnel can get a new
-   address; update `MINI_APP_URL` and restart the backend whenever that happens. This is for local testing, not a
-   permanent deployment.
-3. Put your own Telegram id in `ADMIN_TELEGRAM_IDS` (ask [@userinfobot](https://t.me/userinfobot)). Admins can add and remove sources.
+| Command   | Description                         |
+| --------- | ----------------------------------- |
+| `/start`  | Start the bot and open the Mini App |
+| `/jobs`   | Show the latest matching jobs       |
+| `/pause`  | Pause alerts and digests            |
+| `/resume` | Resume alerts and digests           |
 
-## Adding sources
+### Adding Sources
 
-**Telegram channel:** in the Sources tab paste `t.me/channel_name`. It works immediately for public channels.
+#### Telegram channel
 
-**Website:** paste the link of the page that lists jobs. The scraper then needs to know where things are on the page,
-so the source shows **Needs setup** until you give it CSS selectors. Open the site in your browser,
-right-click a job, choose *Inspect* and find the selectors, then run:
+In the **Sources** tab, paste `t.me/channel_name`. It works immediately for public channels.
+
+#### Website
+
+Paste the link of the page that lists jobs. The scraper needs to know where things are on the page, so the source shows **Needs setup** until you give it CSS selectors.
+
+To find them, open the site in your browser, right-click a job, choose _Inspect_, and locate the selectors.
+
+- **Production:** admins enter the selectors in the source's **Set up website** form.
+- **Local PostgreSQL backend:** run SQL such as the following:
 
 ```sql
 UPDATE sources SET status = 'pending', selectors = '{
@@ -102,37 +156,72 @@ UPDATE sources SET status = 'pending', selectors = '{
 }' WHERE name = 'example.com';
 ```
 
-Only `listItem`, `title` and `link` are required. `description` is the selector on the job's own page; it enables the
-duties, requirements and how-to-apply sections. When a site changes its design the scan fails with a clear message
-(shown as **Retrying** in the app), and you only update the selectors. No code change is needed.
+| Selector      | Required | Purpose                                                                                    |
+| ------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `listItem`    | Yes      | Each job entry on the listing page                                                         |
+| `title`       | Yes      | Job title                                                                                  |
+| `link`        | Yes      | Link to the job's own page                                                                 |
+| `company`     | No       | Company name                                                                               |
+| `location`    | No       | Job location                                                                               |
+| `description` | No       | Selector on the job's own page; enables the duties, requirements and how-to-apply sections |
 
-> I could not check the live layout of Khmer24, BongThom or CamHR, so no selectors for them are included.
-> Check each site's terms of use and robots.txt, keep the scan interval polite, and always keep the link to the original post.
+When a site changes its design, the scan fails with a clear message (shown as **Retrying** in the app). Update the selectors; no code change is needed.
 
-## Useful commands
+> **Note:** The live layouts of Khmer24, BongThom and CamHR were not checked, so no selectors for them are included. Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
 
-| Command | What it does |
-| --- | --- |
-| `npm test` | Unit tests (pure logic, no database needed) |
-| `npm run typecheck` | TypeScript check for server and web |
+## Deployment
+
+### Telegram Serverless
+
+The `tgcloud/` folder is the production backend port. It replaces the Express process, long polling, PostgreSQL connection and process timers with Telegram Serverless endpoints, handlers, its built-in SQLite database, and scheduled tasks. The Express backend remains available for local development.
+
+1. Enable **Serverless** for your bot in [@BotFather](https://t.me/BotFather), then get its separate CLI access token from **Serverless → CLI Access**.
+2. Add your numeric Telegram user ID to `ADMIN_TELEGRAM_IDS` in `tgcloud/lib/config.js` before deploying. The list controls who can add or remove shared sources.
+3. Sign in with `npm run telegram:login` and the Serverless CLI access token. This is **not** the bot API token in `server/.env`.
+4. Build and deploy with `npm run deploy:telegram`.
+5. Apply the database schema with `npm run telegram:migrate`, then review and confirm the migration.
+6. Use the URL printed by `push` in BotFather's **Main Mini App** or **Menu Button** settings. Open the Mini App from Telegram; local Express credentials are not used there.
+
+**Good to know:**
+
+- The first deploy creates a fresh Telegram Serverless database. Existing PostgreSQL records are not copied automatically.
+- Admins configure website selectors in the **Sources** tab.
+- The website scraper supports common tag, class, ID, attribute and descendant selectors. It does not include Cheerio's full CSS selector engine because Serverless modules cannot load npm packages.
+- A Telegram channel source can be scanned from its public web preview.
+
+## Development
+
+### Available Commands
+
+| Command                   | What it does                                                              |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `npm test`                | Unit tests (pure logic, no database needed)                               |
+| `npm run typecheck`       | TypeScript check for server and web                                       |
 | `npm run smoke -w server` | End-to-end check; needs the database from `.env` and **wipes its tables** |
-| `npm run build` | Builds the web app and the server |
-| `npm start -w server` | Runs the built server (it also serves the built web app) |
+| `npm run build`           | Builds the web app and the server                                         |
+| `npm start -w server`     | Runs the built server (it also serves the built web app)                  |
 
-## Design decisions (why the code looks like this)
+### Design Decisions
 
-- **Pure functions for rules.** Classifying a job, matching filters, deciding "is it time to notify" and checking Telegram's
-  signature take plain inputs and return plain outputs, so they are fully unit tested without a database or network.
+Why the code looks the way it does:
+
+- **Pure functions for rules.** Classifying a job, matching filters, deciding "is it time to notify" and checking Telegram's signature take plain inputs and return plain outputs, so they are fully unit tested without a database or network.
 - **Scrapers are replaceable.** Every scraper implements `SourceScraper`. A new kind of source is one new class plus one line in `createScraper.ts`.
 - **Selectors are data.** Site layouts live in the database, not in code.
 - **Failures are visible.** A scan that finds zero jobs counts as a failure and is shown to users, so the app never silently goes stale.
 - **No duplicate messages.** `deliveries` records what each user received; the same job from two sites is merged by a title + company hash.
 - **Validated edges.** Environment variables, API bodies and Telegram data are checked with zod or HMAC before use.
-- **Polite scraping.** Own user agent, robots.txt, timeouts, pauses between requests, and a cap on new jobs per scan.
+- **Polite scraping.** Own user agent, `robots.txt`, timeouts, pauses between requests, and a cap on new jobs per scan.
 
-## Known limits and next steps
+## Known Limitations and Roadmap
+
+**Limitations**
 
 - Matching runs in JavaScript over the last 300 jobs. That is fine for thousands of jobs; move the filters into SQL if you grow far beyond that.
-- The bot uses long polling. Switch to webhooks if you deploy to a platform that sleeps idle servers.
-- The Mini App is English only. Add i18n (Khmer) next; all texts live in `web/src/components`.
-- Selectors can only be edited with SQL for now; a small admin form in the Sources tab would be a good next feature.
+- The local Express backend uses long polling. Telegram Serverless handles Telegram updates through its own handlers.
+- Telegram Serverless has no foreign key enforcement or automatic task retries. The port explicitly deletes related rows and records deliveries only after Telegram accepts a message.
+- The Serverless HTML parser supports common CSS selector forms, not every selector Cheerio accepts. Review selectors after moving sources.
+
+**Next steps**
+
+- The Mini App is English only. Add i18n (Khmer); all texts live in `web/src/components`.

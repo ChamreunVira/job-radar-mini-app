@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 550" width="1000" height="550" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="title">Job Alert Bot architecture</title>
+  <desc id="desc">Websites and Telegram channels are scanned by scanSources, stored in PostgreSQL, matched to each user's filters by sendDueNotifications and sent as Telegram messages. The Express API serves the React Mini App from the same database.</desc>
+
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="135%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="999" height="549" rx="20" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="24" y="38" font-size="18" font-weight="700" fill="#0F172A">Job Alert Bot · how it works</text>
+
+  <!-- Lanes -->
+  <rect x="20" y="60" width="330" height="470" rx="16" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <rect x="370" y="60" width="260" height="470" rx="16" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <rect x="650" y="60" width="330" height="470" rx="16" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="40" y="88" font-size="12" font-weight="700" letter-spacing="1.2" fill="#2563EB">1 · COLLECT</text>
+  <text x="390" y="88" font-size="12" font-weight="700" letter-spacing="1.2" fill="#7C3AED">2 · STORE</text>
+  <text x="670" y="88" font-size="12" font-weight="700" letter-spacing="1.2" fill="#475569">3 · DELIVER &amp; SERVE</text>
+
+  <!-- ===== Lane 1: Collect ===== -->
+  <!-- Websites -->
+  <rect x="40" y="110" width="135" height="50" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.75" filter="url(#shadow)"/>
+  <g fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round">
+    <circle cx="62" cy="135" r="8"/>
+    <ellipse cx="62" cy="135" rx="3.5" ry="8"/>
+    <path d="M54 135 H70"/>
+  </g>
+  <text x="78" y="140" font-size="13.5" font-weight="600" fill="#0F172A">Websites</text>
+
+  <!-- Telegram channels -->
+  <rect x="195" y="110" width="135" height="50" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.75" filter="url(#shadow)"/>
+  <path d="M208 136 L225 128 L220 144 L216 138 Z" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M216 138 L225 128" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="236" y="131" font-size="13.5" font-weight="600" fill="#0F172A">Telegram</text>
+  <text x="236" y="147" font-size="13.5" font-weight="600" fill="#0F172A">channels</text>
+
+  <!-- Sources to scanSources -->
+  <path d="M107 160 C107 215 150 215 150 268" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M262 160 C262 215 220 215 220 268" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- scanSources -->
+  <rect x="95" y="268" width="180" height="84" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.75" filter="url(#shadow)"/>
+  <text x="185" y="296" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">scanSources</text>
+  <text x="185" y="318" font-size="12" fill="#475569" text-anchor="middle">scraped every 15 min</text>
+  <text x="185" y="335" font-size="12" fill="#475569" text-anchor="middle">obeys robots.txt</text>
+
+  <!-- Note -->
+  <rect x="40" y="440" width="290" height="70" rx="12" fill="none" stroke="#93C5FD" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="185" y="464" font-size="12.5" font-weight="700" fill="#1D4ED8" text-anchor="middle">Many users, one scan</text>
+  <text x="185" y="483" font-size="12" fill="#475569" text-anchor="middle">Every site is scanned once and shared;</text>
+  <text x="185" y="499" font-size="12" fill="#475569" text-anchor="middle">each user has their own filters and schedule.</text>
+
+  <!-- scanSources to PostgreSQL -->
+  <path d="M275 310 H418" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="347" y="291" font-size="11.5" fill="#475569" text-anchor="middle">classify level</text>
+  <text x="347" y="304" font-size="11.5" fill="#475569" text-anchor="middle">+ category</text>
+
+  <!-- ===== Lane 2: Store ===== -->
+  <g filter="url(#shadow)">
+    <path d="M420 270 A80 16 0 0 1 580 270 L580 350 A80 16 0 0 1 420 350 Z" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.75"/>
+  </g>
+  <ellipse cx="500" cy="270" rx="80" ry="16" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.75"/>
+  <text x="500" y="321" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">PostgreSQL</text>
+  <text x="500" y="392" font-size="12" fill="#475569" text-anchor="middle">jobs · sources · users · deliveries</text>
+
+  <!-- Production note -->
+  <rect x="385" y="440" width="230" height="70" rx="12" fill="none" stroke="#C4B5FD" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="500" y="464" font-size="12.5" font-weight="700" fill="#6D28D9" text-anchor="middle">Production (tgcloud/)</text>
+  <text x="500" y="483" font-size="12" fill="#475569" text-anchor="middle">Telegram Serverless with</text>
+  <text x="500" y="499" font-size="12" fill="#475569" text-anchor="middle">its built-in SQLite database</text>
+
+  <!-- ===== Lane 3: Deliver & Serve ===== -->
+  <!-- PostgreSQL to sendDueNotifications -->
+  <path d="M580 298 C645 298 640 145 705 145" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="596" y="200" width="94" height="42" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="643" y="217" font-size="11.5" fill="#475569" text-anchor="middle">match each</text>
+  <text x="643" y="232" font-size="11.5" fill="#475569" text-anchor="middle">user’s filters</text>
+
+  <!-- sendDueNotifications -->
+  <rect x="705" y="110" width="220" height="70" rx="12" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.75" filter="url(#shadow)"/>
+  <text x="815" y="139" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">sendDueNotifications</text>
+  <text x="815" y="160" font-size="12" fill="#475569" text-anchor="middle">on each user’s own schedule</text>
+
+  <path d="M815 180 V225" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Telegram messages -->
+  <rect x="705" y="225" width="220" height="62" rx="12" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.75" filter="url(#shadow)"/>
+  <text x="815" y="252" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Telegram messages</text>
+  <text x="815" y="271" font-size="12" fill="#475569" text-anchor="middle">job alerts and morning digests</text>
+
+  <!-- PostgreSQL to Express API -->
+  <path d="M580 324 C640 324 650 375 705 375" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Express API -->
+  <rect x="705" y="340" width="220" height="70" rx="12" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.75" filter="url(#shadow)"/>
+  <text x="815" y="369" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Express API</text>
+  <text x="815" y="390" font-size="12" fill="#475569" text-anchor="middle">auth, jobs, settings, sources</text>
+
+  <path d="M815 410 V445" fill="none" stroke="#64748B" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+  <!-- Mini App -->
+  <rect x="705" y="445" width="220" height="62" rx="12" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.75" filter="url(#shadow)"/>
+  <text x="815" y="472" font-size="15" font-weight="700" fill="#0F172A" text-anchor="middle">Mini App (React)</text>
+  <text x="815" y="491" font-size="12" fill="#475569" text-anchor="middle">feed · filters · schedule · sources</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozNzA4NzFmNS1mZTA4LTQxNGQtODhmOC03NjdjMWNhMTM2YTcAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDpz92iK9B8XdppYT3tfQksAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmM2QxNDI0NS0wZjU5LTQ2MmUtYTE2Ny0wY2JiYzk1ZTdiZGJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNomTulecJgfbXWP+4mfKNrTwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggOovtjsR9hROkH7jPiIKCUdhtSbh9WArargpnJpAZU+6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEmr7wEFvX/f1GEsh086g+IAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICiL3GyX0QgsTnTu082t/rhShRRk08f51PRbXW8j+4XAZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR8cZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM3MDg3MWY1LWZlMDgtNDE0ZC04OGY4LTc2N2MxY2ExMzZhNy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmE0ZTMyMzZmLTdhMmUtNDJkOS05N2I0LTJjNmE4MTc0MTgwMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA6i+2OxH2FE6QfuM+IgoJR2G1JuH1YCtquCmcmkBlT7qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQkCuGgRSQohfT/QQEroo47/2sUc+99eU+YBQyQwa7+KiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg4e8X91b9yKznvYwS3Cl4NisW4inpa0tWctYkWOgN9ad0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQI3OpxKKj8UKMWqGmd/tMlMHTe1RwPkM/600g8qIZmiKfNY9rVrAmBMdWcijBPG4W3LPA/DETohxfu+BCqljado=</c2pa:manifest></metadata></svg>
