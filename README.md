@@ -116,7 +116,7 @@ To try the web app in a normal browser, set `ALLOW_DEV_AUTH=true` in `server/.en
 ### Local Telegram Setup
 
 1. Talk to [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token into `TELEGRAM_BOT_TOKEN`.
-2. Mini Apps need a public HTTPS address. For local testing, run `npm run build`, then `cloudflared tunnel --url http://localhost:3000` (or ngrok), and put the address in `MINI_APP_URL`.
+2. Set `MINI_APP_URL` to your deployed HTTPS Mini App URL. The startup script defaults to `https://job-radar-portal.vercel.app`; set `MINI_APP_URL` in your shell to override it.
 3. Put your own Telegram ID in `ADMIN_TELEGRAM_IDS` (ask [@userinfobot](https://t.me/userinfobot)). Admins can add and remove sources.
 
 ## Usage
@@ -170,6 +170,16 @@ When a site changes its design, the scan fails with a clear message (shown as **
 > **Note:** The live layouts of Khmer24, BongThom and CamHR were not checked, so no selectors for them are included. Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
 
 ## Deployment
+
+### Vercel Frontend and EC2 Backend
+
+The root `vercel.json` builds the Vite app from `web/`, serves its SPA entry point, and proxies `/api/*` to `https://job-api.chamreunvira.me/api/*`. Keep the Vercel project root set to this repository; Vercel reads the build output and rewrite settings from that file.
+
+### EC2 Backend CI/CD
+
+The `Backend CI/CD` workflow runs the server tests and TypeScript build for pull requests and pushes that change backend files. A push to `main` deploys a versioned backend release to `/var/www/job-portal`, applies pending database migrations, restarts `job-alert-bot` under PM2, and checks that the API responds. The EC2 `.env` stays on the instance.
+
+Add the repository Actions secret `EC2_SSH_KEY` with the EC2 private key. You can set it with `gh secret set EC2_SSH_KEY < /path/to/key-aws.perm`, or add it under **Settings → Secrets and variables → Actions** on GitHub. The host, user, and pinned EC2 host keys are kept in the workflow/repository configuration.
 
 ### Telegram Serverless
 
