@@ -12,7 +12,7 @@ import { createBot } from "./telegram/bot";
 const JOB_RETENTION_DAYS = 60;
 
 async function main(): Promise<void> {
-  const bot = createBot(config.TELEGRAM_BOT_TOKEN, config.MINI_APP_URL);
+  const bot = createBot(config.TELEGRAM_BOT_TOKEN, config.MINI_APP_URL, config.ADMIN_TELEGRAM_IDS);
   const notifier = new TelegramNotifier(bot.api, config.MINI_APP_URL);
 
   const app = createApp({ botToken: config.TELEGRAM_BOT_TOKEN, adminTelegramIds: config.ADMIN_TELEGRAM_IDS, allowDevAuth: config.ALLOW_DEV_AUTH });

@@ -142,7 +142,8 @@ Paste the link of the page that lists jobs. The scraper needs to know where thin
 
 To find them, open the site in your browser, right-click a job, choose _Inspect_, and locate the selectors.
 
-- **Production:** admins enter the selectors in the source's **Set up website** form.
+- **Starter sites:** Khmer24 Jobs, BongThom Jobs and CamHR Jobs are added by the database migration. They show **Needs setup** until selectors are configured.
+- **Production:** admins can update selectors through `PATCH /api/sources/:id` with a `selectors` object. The Sources screen does not currently include a selector editor.
 - **Local PostgreSQL backend:** run SQL such as the following:
 
 ```sql
@@ -167,7 +168,7 @@ UPDATE sources SET status = 'pending', selectors = '{
 
 When a site changes its design, the scan fails with a clear message (shown as **Retrying** in the app). Update the selectors; no code change is needed.
 
-> **Note:** The live layouts of Khmer24, BongThom and CamHR were not checked, so no selectors for them are included. Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
+> **Note:** The starter sites are listed without selectors because their live layouts have not been checked for scraper compatibility. Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
 
 ## Deployment
 

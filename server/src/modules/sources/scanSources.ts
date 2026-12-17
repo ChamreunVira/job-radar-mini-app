@@ -63,10 +63,21 @@ export async function scanSource(source: Source): Promise<number> {
   }
 }
 
-export async function scanAllSources(): Promise<void> {
-  for (const source of await sourceRepository.listEnabledSources()) {
-    const insertedCount = await scanSource(source);
-    console.log(`[scan] ${source.name}: ${insertedCount} new jobs`);
-    await sleep(PAUSE_BETWEEN_REQUESTS_MS);
-  }
+let activeScan: Promise<void> | undefined;
+
+/** Scheduled and manual scans share one run so they never scrape the same sources concurrently. */
+export function scanAllSources(): Promise<void> {
+  if (activeScan) return activeScan;
+
+  activeScan = (async () => {
+    for (const source of await sourceRepository.listEnabledSources()) {
+      const insertedCount = await scanSource(source);
+      console.log(`[scan] ${source.name}: ${insertedCount} new jobs`);
+      await sleep(PAUSE_BETWEEN_REQUESTS_MS);
+    }
+  })();
+
+  return activeScan.finally(() => {
+    activeScan = undefined;
+  });
 }
