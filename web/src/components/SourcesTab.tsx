@@ -1,13 +1,64 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { api } from '../lib/api';
 import { formatTimeAgo } from '../lib/format';
-import type { SourceItem } from '../lib/types';
+import type { HtmlSelectors, SourceItem } from '../lib/types';
 import { Group, StateMessage, Switch } from './Controls';
 import { Icon } from './Icon';
 
 interface SourcesTabProps {
   onSourcesChanged: () => void;
+}
+
+function SelectorEditor({ source, onSave }: { source: SourceItem; onSave: (selectors: HtmlSelectors) => Promise<void> }) {
+  const [selectors, setSelectors] = useState<HtmlSelectors>(source.selectors ?? { listItem: '', title: '', link: '' });
+  const [saving, setSaving] = useState(false);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      const cleaned: HtmlSelectors = {
+        listItem: selectors.listItem.trim(),
+        title: selectors.title.trim(),
+        link: selectors.link.trim(),
+        ...(selectors.company?.trim() ? { company: selectors.company.trim() } : {}),
+        ...(selectors.location?.trim() ? { location: selectors.location.trim() } : {}),
+        ...(selectors.description?.trim() ? { description: selectors.description.trim() } : {}),
+      };
+      await onSave(cleaned);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const field = (key: keyof HtmlSelectors, label: string, required = false) => (
+    <label className="selector-field" key={key}>
+      <span>{label}{required ? ' *' : ''}</span>
+      <input
+        value={selectors[key] ?? ''}
+        required={required}
+        placeholder={key === 'description' ? 'Optional' : '.job-card'}
+        onChange={(event) => setSelectors((current) => ({ ...current, [key]: event.target.value }))}
+      />
+    </label>
+  );
+
+  return (
+    <details className="selector-editor">
+      <summary>{source.selectors ? 'Edit website selectors' : 'Set up website selectors'}</summary>
+      <p>Use the CSS selectors for one job card, its title, and its link. Company, location, and description are optional.</p>
+      <form onSubmit={submit}>
+        {field('listItem', 'Job card selector', true)}
+        {field('title', 'Title selector', true)}
+        {field('link', 'Job link selector', true)}
+        {field('company', 'Company selector')}
+        {field('location', 'Location selector')}
+        {field('description', 'Description selector')}
+        <button className="selector-save" disabled={saving}>{saving ? 'Saving…' : 'Save selectors'}</button>
+      </form>
+    </details>
+  );
 }
 
 function describeStatus(source: SourceItem): { label: string; className: string } {
@@ -87,6 +138,12 @@ export function SourcesTab({ onSourcesChanged }: SourcesTabProps) {
                     <td>
                       {source.name}
                       <small>{source.kind === 'telegram_channel' ? 'Channel' : 'Website'}</small>
+                      {data.canManage && source.kind === 'html' && (
+                        <SelectorEditor
+                          source={source}
+                          onSave={(selectors) => runAndRefresh(() => api.updateSourceSelectors(source.id, selectors))}
+                        />
+                      )}
                     </td>
                     <td>
                       {formatTimeAgo(source.lastScanAt)}

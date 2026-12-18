@@ -25,6 +25,8 @@ sourceRoutes.get("/", asyncHandler(async (_request, response) => {
       id: source.id,
       name: source.name,
       kind: source.kind,
+      url: source.url,
+      selectors: source.selectors,
       status: source.status,
       lastScanAt: source.lastScanAt?.toISOString() ?? null,
       lastError: source.lastError,

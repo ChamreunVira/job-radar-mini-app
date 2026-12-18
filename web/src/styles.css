@@ -116,6 +116,14 @@ td.num,th.num{text-align:right}
 .status.failing::before{background:var(--danger)}
 .form-error{margin:8px 0 0;color:var(--danger);font-size:13px}
 .remove-source{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:8px;color:var(--muted)}
+.selector-editor{margin-top:6px;white-space:normal;max-width:280px}
+.selector-editor summary{color:var(--accent);font-size:12px;cursor:pointer}
+.selector-editor p{margin:6px 0;color:var(--muted);font-size:12px}
+.selector-editor form{display:grid;gap:7px}
+.selector-field{display:grid;gap:3px;color:var(--muted);font-size:11px}
+.selector-field input{width:100%;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:12px/1.3 ui-monospace,monospace}
+.selector-save{justify-self:start;padding:7px 10px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
+.selector-save:disabled{opacity:.6;cursor:wait}
 @media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
 .state-message{margin-top:14px;padding:28px 20px;text-align:center;color:var(--muted)}
 .banner{margin:0 20px 12px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--danger);color:var(--danger);font-size:14px}

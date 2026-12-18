@@ -143,7 +143,7 @@ Paste the link of the page that lists jobs. The scraper needs to know where thin
 To find them, open the site in your browser, right-click a job, choose _Inspect_, and locate the selectors.
 
 - **Starter sites:** Khmer24 Jobs, BongThom Jobs and CamHR Jobs are added by the database migration. They show **Needs setup** until selectors are configured.
-- **Production:** admins can update selectors through `PATCH /api/sources/:id` with a `selectors` object. The Sources screen does not currently include a selector editor.
+- **Configure selectors:** admins can open **Set up website selectors** under any website in the Sources tab, then save the job card, title, and link selectors. The API also accepts a `PATCH /api/sources/:id` request with a `selectors` object.
 - **Local PostgreSQL backend:** run SQL such as the following:
 
 ```sql
@@ -196,7 +196,7 @@ The `tgcloud/` folder is the production backend port. It replaces the Express pr
 **Good to know:**
 
 - The first deploy creates a fresh Telegram Serverless database. Existing PostgreSQL records are not copied automatically.
-- Admins configure website selectors in the **Sources** tab.
+- Admins configure website selectors in the **Sources** tab. Saving selectors clears the setup error and puts that source back into the scan queue.
 - The website scraper supports common tag, class, ID, attribute and descendant selectors. It does not include Cheerio's full CSS selector engine because Serverless modules cannot load npm packages.
 - A Telegram channel source can be scanned from its public web preview.
 

@@ -55,6 +55,15 @@ export interface JobSections {
 
 export type SourceStatus = "pending" | "ok" | "failing";
 
+export interface HtmlSelectors {
+  listItem: string;
+  title: string;
+  link: string;
+  company?: string;
+  location?: string;
+  description?: string;
+}
+
 export interface JobDetail extends JobSummary {
   originalUrl: string;
   sections: JobSections;
@@ -65,6 +74,8 @@ export interface SourceItem {
   id: number;
   name: string;
   kind: "html" | "telegram_channel";
+  url: string;
+  selectors: HtmlSelectors | null;
   status: SourceStatus;
   lastScanAt: string | null;
   lastError: string | null;

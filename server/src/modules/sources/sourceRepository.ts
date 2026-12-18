@@ -26,7 +26,8 @@ export async function updateSource(id: number, patch: { name?: string; enabled?:
        name = COALESCE($2, name),
        enabled = COALESCE($3, enabled),
        selectors = COALESCE($4, selectors),
-       status = CASE WHEN $4::jsonb IS NULL THEN status ELSE 'pending' END
+       status = CASE WHEN $4::jsonb IS NULL THEN status ELSE 'pending' END,
+       last_error = CASE WHEN $4::jsonb IS NULL THEN last_error ELSE NULL END
      WHERE id = $1 RETURNING ${SOURCE_COLUMNS}`,
     [id, patch.name ?? null, patch.enabled ?? null, patch.selectors ? JSON.stringify(patch.selectors) : null],
   );
