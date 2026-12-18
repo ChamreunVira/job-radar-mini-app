@@ -36,7 +36,7 @@ export class HtmlListingScraper implements SourceScraper {
     });
 
     if (jobs.length === 0) {
-      throw new Error('No jobs found. The site layout may have changed, so check the selectors of this source.');
+      throw new Error('No jobs found. Check the selectors, or confirm the page includes job listings in its HTML instead of loading them with JavaScript.');
     }
     return jobs;
   }

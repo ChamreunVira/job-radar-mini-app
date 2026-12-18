@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { api } from '../lib/api';
 import { formatTimeAgo } from '../lib/format';
-import type { HtmlSelectors, SourceItem } from '../lib/types';
+import type { HtmlSelectors, SelectorTestResult, SourceItem } from '../lib/types';
 import { Group, StateMessage, Switch } from './Controls';
 import { Icon } from './Icon';
 
@@ -10,25 +10,50 @@ interface SourcesTabProps {
   onSourcesChanged: () => void;
 }
 
-function SelectorEditor({ source, onSave }: { source: SourceItem; onSave: (selectors: HtmlSelectors) => Promise<void> }) {
+function SelectorEditor({
+  source,
+  onSave,
+  onTest,
+}: {
+  source: SourceItem;
+  onSave: (selectors: HtmlSelectors) => Promise<void>;
+  onTest: (selectors: HtmlSelectors) => Promise<SelectorTestResult>;
+}) {
   const [selectors, setSelectors] = useState<HtmlSelectors>(source.selectors ?? { listItem: '', title: '', link: '' });
   const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [preview, setPreview] = useState<SelectorTestResult | null>(null);
+  const [testError, setTestError] = useState('');
+
+  const cleanedSelectors = (): HtmlSelectors => ({
+    listItem: selectors.listItem.trim(),
+    title: selectors.title.trim(),
+    link: selectors.link.trim(),
+    ...(selectors.company?.trim() ? { company: selectors.company.trim() } : {}),
+    ...(selectors.location?.trim() ? { location: selectors.location.trim() } : {}),
+    ...(selectors.description?.trim() ? { description: selectors.description.trim() } : {}),
+  });
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSaving(true);
     try {
-      const cleaned: HtmlSelectors = {
-        listItem: selectors.listItem.trim(),
-        title: selectors.title.trim(),
-        link: selectors.link.trim(),
-        ...(selectors.company?.trim() ? { company: selectors.company.trim() } : {}),
-        ...(selectors.location?.trim() ? { location: selectors.location.trim() } : {}),
-        ...(selectors.description?.trim() ? { description: selectors.description.trim() } : {}),
-      };
-      await onSave(cleaned);
+      await onSave(cleanedSelectors());
     } finally {
       setSaving(false);
+    }
+  };
+
+  const test = async () => {
+    setTesting(true);
+    setTestError('');
+    setPreview(null);
+    try {
+      setPreview(await onTest(cleanedSelectors()));
+    } catch (caught) {
+      setTestError(caught instanceof Error ? caught.message : 'Could not test these selectors.');
+    } finally {
+      setTesting(false);
     }
   };
 
@@ -47,7 +72,7 @@ function SelectorEditor({ source, onSave }: { source: SourceItem; onSave: (selec
   return (
     <details className="selector-editor">
       <summary>{source.selectors ? 'Edit website selectors' : 'Set up website selectors'}</summary>
-      <p>Use the CSS selectors for one job card, its title, and its link. Company, location, and description are optional.</p>
+      <p>Tailwind classes work as CSS selectors. Prefer stable class combinations or attributes over styling-only classes. <strong>Test selectors</strong> checks the page HTML without saving or importing jobs.</p>
       <form onSubmit={submit}>
         {field('listItem', 'Job card selector', true)}
         {field('title', 'Title selector', true)}
@@ -55,8 +80,18 @@ function SelectorEditor({ source, onSave }: { source: SourceItem; onSave: (selec
         {field('company', 'Company selector')}
         {field('location', 'Location selector')}
         {field('description', 'Description selector')}
-        <button className="selector-save" disabled={saving}>{saving ? 'Saving…' : 'Save selectors'}</button>
+        <div className="selector-actions">
+          <button type="button" className="selector-test" onClick={test} disabled={testing || saving}>{testing ? 'Checking…' : 'Test selectors'}</button>
+          <button className="selector-save" disabled={saving || testing}>{saving ? 'Saving…' : 'Save selectors'}</button>
+        </div>
       </form>
+      {testError && <p className="selector-test-result error" role="alert">{testError}</p>}
+      {preview && (
+        <div className="selector-test-result" role="status">
+          <strong>{preview.count} jobs matched</strong>
+          {preview.samples.map((job) => <small key={job.url}>{job.title}</small>)}
+        </div>
+      )}
     </details>
   );
 }
@@ -142,6 +177,7 @@ export function SourcesTab({ onSourcesChanged }: SourcesTabProps) {
                         <SelectorEditor
                           source={source}
                           onSave={(selectors) => runAndRefresh(() => api.updateSourceSelectors(source.id, selectors))}
+                          onTest={(selectors) => api.testSourceSelectors(source.id, selectors)}
                         />
                       )}
                     </td>

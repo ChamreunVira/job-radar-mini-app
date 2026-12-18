@@ -2,11 +2,12 @@ import { Router, type Response } from "express";
 import { HttpError } from "../../lib/errors";
 import { asyncHandler } from "../asyncHandler";
 import { getAuth } from "../auth";
-import { addSourceSchema, updateSourceSchema } from "../schemas";
+import { addSourceSchema, htmlSelectorsSchema, updateSourceSchema } from "../schemas";
 import { parseId } from "./jobRoutes";
 import { parseSourceUrl } from "../../modules/sources/sourceUrl";
 import * as sourceRepository from "../../modules/sources/sourceRepository";
 import * as userRepository from "../../modules/users/userRepository";
+import { HtmlListingScraper } from "../../modules/sources/scrapers/htmlListingScraper";
 
 export const sourceRoutes = Router();
 
@@ -65,6 +66,18 @@ sourceRoutes.patch("/:id", asyncHandler(async (request, response) => {
   const source = await sourceRepository.updateSource(parseId(request.params.id), updateSourceSchema.parse(request.body));
   if (!source) throw new HttpError(404, "Source not found.");
   response.status(204).end();
+}));
+
+/** Checks selectors against the live listing page without saving them or inserting jobs. */
+sourceRoutes.post("/:id/test-selectors", asyncHandler(async (request, response) => {
+  requireAdmin(response);
+  const source = await sourceRepository.getSource(parseId(request.params.id));
+  if (!source) throw new HttpError(404, "Source not found.");
+  if (source.kind !== "html") throw new HttpError(400, "Selectors only apply to website sources.");
+
+  const selectors = htmlSelectorsSchema.parse(request.body);
+  const jobs = await new HtmlListingScraper(source.url, selectors).scrapeListing();
+  response.json({ count: jobs.length, samples: jobs.slice(0, 3).map(({ title, url }) => ({ title, url })) });
 }));
 
 sourceRoutes.delete("/:id", asyncHandler(async (request, response) => {

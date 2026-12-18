@@ -122,8 +122,14 @@ td.num,th.num{text-align:right}
 .selector-editor form{display:grid;gap:7px}
 .selector-field{display:grid;gap:3px;color:var(--muted);font-size:11px}
 .selector-field input{width:100%;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:12px/1.3 ui-monospace,monospace}
-.selector-save{justify-self:start;padding:7px 10px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
+.selector-actions{display:flex;gap:7px;flex-wrap:wrap}
+.selector-save,.selector-test{justify-self:start;padding:7px 10px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
+.selector-test{background:var(--accent-soft);color:var(--accent)}
 .selector-save:disabled{opacity:.6;cursor:wait}
+.selector-test:disabled{opacity:.6;cursor:wait}
+.selector-test-result{display:grid;gap:3px;margin-top:8px;color:var(--accent);font-size:12px}
+.selector-test-result small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.selector-test-result.error{color:var(--danger)}
 @media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
 .state-message{margin-top:14px;padding:28px 20px;text-align:center;color:var(--muted)}
 .banner{margin:0 20px 12px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--danger);color:var(--danger);font-size:14px}

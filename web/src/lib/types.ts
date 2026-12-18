@@ -64,6 +64,11 @@ export interface HtmlSelectors {
   description?: string;
 }
 
+export interface SelectorTestResult {
+  count: number;
+  samples: Array<{ title: string; url: string }>;
+}
+
 export interface JobDetail extends JobSummary {
   originalUrl: string;
   sections: JobSections;

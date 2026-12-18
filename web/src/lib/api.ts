@@ -1,5 +1,5 @@
 import { getInitData } from "./telegram";
-import type { HtmlSelectors, JobDetail, JobSummary, Me, SourcesResponse, Subscription } from "./types";
+import type { HtmlSelectors, JobDetail, JobSummary, Me, SelectorTestResult, SourcesResponse, Subscription } from "./types";
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
@@ -38,6 +38,7 @@ export const api = {
   listSources: () => request<SourcesResponse>("/api/sources"),
   addSource: (url: string) => request<{ id: number }>("/api/sources", { method: "POST", body: { url } }),
   updateSourceSelectors: (sourceId: number, selectors: HtmlSelectors) => request<void>(`/api/sources/${sourceId}`, { method: "PATCH", body: { selectors } }),
+  testSourceSelectors: (sourceId: number, selectors: HtmlSelectors) => request<SelectorTestResult>(`/api/sources/${sourceId}/test-selectors`, { method: "POST", body: selectors }),
   removeSource: (sourceId: number) => request<void>(`/api/sources/${sourceId}`, { method: "DELETE" }),
   setSourceEnabled: (sourceId: number, enabled: boolean) => request<void>(`/api/sources/${sourceId}/enabled`, { method: "PUT", body: { enabled } }),
 };

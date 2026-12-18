@@ -27,11 +27,19 @@ export const subscriptionPatchSchema = z
 export const addSourceSchema = z.object({ url: z.string().min(1).max(500) }).strict();
 
 const selector = z.string().trim().min(1).max(200);
+export const htmlSelectorsSchema = z.object({
+  listItem: selector,
+  title: selector,
+  link: selector,
+  company: selector.optional(),
+  location: selector.optional(),
+  description: selector.optional(),
+}).strict();
 export const updateSourceSchema = z
   .object({
     name: z.string().trim().min(1).max(60),
     enabled: z.boolean(),
-    selectors: z.object({ listItem: selector, title: selector, link: selector, company: selector.optional(), location: selector.optional(), description: selector.optional() }).strict(),
+    selectors: htmlSelectorsSchema,
   })
   .partial()
   .strict();
