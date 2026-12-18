@@ -4,6 +4,7 @@ import type { AnyNode } from 'domhandler';
 import type { HtmlSelectors } from '../../../types';
 import { htmlToPlainText } from '../../jobs/htmlToPlainText';
 import { fetchPage } from './httpClient';
+import { fetchRenderedPage } from './browserClient';
 import type { ScrapedJob, SourceScraper } from './types';
 
 /**
@@ -18,7 +19,7 @@ export class HtmlListingScraper implements SourceScraper {
   ) {}
 
   async scrapeListing(): Promise<ScrapedJob[]> {
-    const $ = cheerio.load(await fetchPage(this.listingUrl));
+    const $ = cheerio.load(await this.fetchHtml(this.listingUrl, this.selectors.listItem));
     const jobs: ScrapedJob[] = [];
 
     $(this.selectors.listItem).each((_, element) => {
@@ -43,9 +44,15 @@ export class HtmlListingScraper implements SourceScraper {
 
   async fetchDescription(url: string): Promise<string | null> {
     if (!this.selectors.description) return null;
-    const $ = cheerio.load(await fetchPage(url));
+    const $ = cheerio.load(await this.fetchHtml(url, this.selectors.description));
     const html = $(this.selectors.description).first().html();
     return html ? htmlToPlainText(html) : null;
+  }
+
+  private fetchHtml(url: string, waitForSelector: string): Promise<string> {
+    return this.selectors.renderJavascript
+      ? fetchRenderedPage(url, waitForSelector)
+      : fetchPage(url);
   }
 
   /** Finds a selector inside the item, or the item itself (useful when the item is the link). */

@@ -19,6 +19,8 @@ export interface HtmlSelectors {
   location?: string;
   /** Optional: selector for the full description on the job's own page. */
   description?: string;
+  /** Set when listings appear only after client-side JavaScript runs. */
+  renderJavascript?: boolean;
 }
 
 export interface Source {

@@ -122,6 +122,8 @@ td.num,th.num{text-align:right}
 .selector-editor form{display:grid;gap:7px}
 .selector-field{display:grid;gap:3px;color:var(--muted);font-size:11px}
 .selector-field input{width:100%;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font:12px/1.3 ui-monospace,monospace}
+.selector-render{display:flex;align-items:flex-start;gap:7px;color:var(--muted);font-size:12px}
+.selector-render input{margin:2px 0 0;accent-color:var(--accent)}
 .selector-actions{display:flex;gap:7px;flex-wrap:wrap}
 .selector-save,.selector-test{justify-self:start;padding:7px 10px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
 .selector-test{background:var(--accent-soft);color:var(--accent)}

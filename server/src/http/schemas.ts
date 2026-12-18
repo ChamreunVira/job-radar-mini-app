@@ -34,6 +34,7 @@ export const htmlSelectorsSchema = z.object({
   company: selector.optional(),
   location: selector.optional(),
   description: selector.optional(),
+  renderJavascript: z.boolean().optional(),
 }).strict();
 export const updateSourceSchema = z
   .object({

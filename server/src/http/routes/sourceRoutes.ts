@@ -1,5 +1,5 @@
 import { Router, type Response } from "express";
-import { HttpError } from "../../lib/errors";
+import { HttpError, toErrorMessage } from "../../lib/errors";
 import { asyncHandler } from "../asyncHandler";
 import { getAuth } from "../auth";
 import { addSourceSchema, htmlSelectorsSchema, updateSourceSchema } from "../schemas";
@@ -76,7 +76,12 @@ sourceRoutes.post("/:id/test-selectors", asyncHandler(async (request, response) 
   if (source.kind !== "html") throw new HttpError(400, "Selectors only apply to website sources.");
 
   const selectors = htmlSelectorsSchema.parse(request.body);
-  const jobs = await new HtmlListingScraper(source.url, selectors).scrapeListing();
+  let jobs;
+  try {
+    jobs = await new HtmlListingScraper(source.url, selectors).scrapeListing();
+  } catch (error) {
+    throw new HttpError(422, toErrorMessage(error));
+  }
   response.json({ count: jobs.length, samples: jobs.slice(0, 3).map(({ title, url }) => ({ title, url })) });
 }));
 

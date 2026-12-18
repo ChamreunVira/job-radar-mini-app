@@ -62,6 +62,7 @@ export interface HtmlSelectors {
   company?: string;
   location?: string;
   description?: string;
+  renderJavascript?: boolean;
 }
 
 export interface SelectorTestResult {

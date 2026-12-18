@@ -24,14 +24,18 @@ async function loadRobotsTxt(origin: string): Promise<string> {
   return text;
 }
 
-/** Downloads a page politely: identifies itself, obeys robots.txt and never waits forever. */
-export async function fetchPage(url: string): Promise<string> {
+/** Checks robots.txt before either an HTTP or browser request. */
+export async function assertPathAllowed(url: string): Promise<void> {
   const { origin, pathname, search } = new URL(url);
   if (!isPathAllowed(await loadRobotsTxt(origin), pathname + search, AGENT_NAME)) {
     throw new BlockedByRobotsError(`robots.txt of ${origin} does not allow scanning ${pathname}`);
   }
+}
 
+/** Downloads a page politely: identifies itself, obeys robots.txt and never waits forever. */
+export async function fetchPage(url: string): Promise<string> {
+  await assertPathAllowed(url);
   const response = await fetch(url, { headers: { "User-Agent": USER_AGENT, Accept: "text/html" }, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`${origin} answered with status ${response.status}`);
+  if (!response.ok) throw new Error(`${new URL(url).origin} answered with status ${response.status}`);
   return response.text();
 }

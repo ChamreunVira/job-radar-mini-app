@@ -142,8 +142,8 @@ Paste the link of the page that lists jobs. The scraper needs to know where thin
 
 To find them, open the site in your browser, right-click a job, choose _Inspect_, and locate the selectors.
 
-- **Starter sites:** Khmer24 Jobs, BongThom Jobs and CamHR Jobs are added by the database migration. They show **Needs setup** until selectors are configured.
-- **Configure selectors:** admins can open **Set up website selectors** under any website in the Sources tab. Tailwind utility classes are regular HTML classes and work in CSS selectors; prefer stable class combinations or attributes over styling-only classes. Use **Test selectors** to check the live page and preview up to three matches before saving. The API also accepts a `PATCH /api/sources/:id` request with a `selectors` object.
+- **Starter sites:** Khmer24 Jobs, BongThom Jobs and CamHR Jobs are added by database migrations. BongThom and CamHR are configured for JavaScript rendering. Khmer24 currently shows a Cloudflare verification page to the scraper, so it remains unconfigured until the site permits automated access.
+- **Configure selectors:** admins can open **Set up website selectors** under any website in the Sources tab. Tailwind utility classes are regular HTML classes and work in CSS selectors; prefer stable class combinations or attributes over styling-only classes. Turn on **Run page JavaScript before scraping** for client-rendered listings. Use **Test selectors** to check the live page and preview up to three matches before saving. The API also accepts a `PATCH /api/sources/:id` request with a `selectors` object.
 - **Local PostgreSQL backend:** run SQL such as the following:
 
 ```sql
@@ -166,9 +166,9 @@ UPDATE sources SET status = 'pending', selectors = '{
 | `location`    | No       | Job location                                                                               |
 | `description` | No       | Selector on the job's own page; enables the duties, requirements and how-to-apply sections |
 
-When a site changes its design, the scan fails with a clear message (shown as **Retrying** in the app). Update and test the selectors; no code change is needed. The scraper reads the HTML returned by the site and does not run page JavaScript, so client-rendered listings need a server-rendered listing page or a dedicated browser/API scraper.
+When a site changes its design, the scan fails with a clear message (shown as **Retrying** in the app). Update and test the selectors; no code change is needed. JavaScript rendering uses headless Chromium and still checks the listing URL against `robots.txt` before loading it. Some sites may block automated requests with an access challenge; the scraper does not bypass those challenges.
 
-> **Note:** The starter sites are listed without selectors because their live layouts have not been checked for scraper compatibility. Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
+> **Note:** Check each site's terms of use and `robots.txt`, keep the scan interval polite, and always keep the link to the original post.
 
 ## Deployment
 

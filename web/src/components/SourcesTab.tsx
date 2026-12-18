@@ -32,6 +32,7 @@ function SelectorEditor({
     ...(selectors.company?.trim() ? { company: selectors.company.trim() } : {}),
     ...(selectors.location?.trim() ? { location: selectors.location.trim() } : {}),
     ...(selectors.description?.trim() ? { description: selectors.description.trim() } : {}),
+    renderJavascript: Boolean(selectors.renderJavascript),
   });
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -57,7 +58,7 @@ function SelectorEditor({
     }
   };
 
-  const field = (key: keyof HtmlSelectors, label: string, required = false) => (
+  const field = (key: 'listItem' | 'title' | 'link' | 'company' | 'location' | 'description', label: string, required = false) => (
     <label className="selector-field" key={key}>
       <span>{label}{required ? ' *' : ''}</span>
       <input
@@ -72,7 +73,7 @@ function SelectorEditor({
   return (
     <details className="selector-editor">
       <summary>{source.selectors ? 'Edit website selectors' : 'Set up website selectors'}</summary>
-      <p>Tailwind classes work as CSS selectors. Prefer stable class combinations or attributes over styling-only classes. <strong>Test selectors</strong> checks the page HTML without saving or importing jobs.</p>
+      <p>Tailwind classes work as CSS selectors. Prefer stable class combinations or attributes over styling-only classes. <strong>Test selectors</strong> checks the page without saving or importing jobs.</p>
       <form onSubmit={submit}>
         {field('listItem', 'Job card selector', true)}
         {field('title', 'Title selector', true)}
@@ -80,6 +81,14 @@ function SelectorEditor({
         {field('company', 'Company selector')}
         {field('location', 'Location selector')}
         {field('description', 'Description selector')}
+        <label className="selector-render">
+          <input
+            type="checkbox"
+            checked={Boolean(selectors.renderJavascript)}
+            onChange={(event) => setSelectors((current) => ({ ...current, renderJavascript: event.target.checked }))}
+          />
+          <span>Run page JavaScript before scraping</span>
+        </label>
         <div className="selector-actions">
           <button type="button" className="selector-test" onClick={test} disabled={testing || saving}>{testing ? 'Checking…' : 'Test selectors'}</button>
           <button className="selector-save" disabled={saving || testing}>{saving ? 'Saving…' : 'Save selectors'}</button>
