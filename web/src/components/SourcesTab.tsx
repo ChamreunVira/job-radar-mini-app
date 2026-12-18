@@ -74,7 +74,7 @@ export function SourcesTab({ onSourcesChanged }: SourcesTabProps) {
               <tr>
                 <th>Source</th>
                 <th>Last scan</th>
-                <th className="num">New (24 h)</th>
+                <th className="num">New</th>
                 <th className="num">On</th>
                 {data.canManage && <th />}
               </tr>
