@@ -61,7 +61,8 @@ fi
 
 install -m 0644 "$release_dir/package.json" "$PROJECT_ROOT/package.json"
 install -m 0644 "$release_dir/package-lock.json" "$PROJECT_ROOT/package-lock.json"
-npm ci --prefix "$PROJECT_ROOT" --omit=dev --workspace=server --include-workspace-root=false --no-audit --no-fund
+install -m 0644 "$release_dir/server/package.json" "$SERVER_DIR/package.json"
+npm ci --prefix "$PROJECT_ROOT" --omit=dev --workspace=server --include-workspace-root=false --install-strategy=hoisted --no-audit --no-fund
 
 ln -sfn "$PROJECT_ROOT/node_modules" "$release_dir/server/node_modules"
 install -m 0644 "$release_dir/deploy/ecosystem.config.cjs" "$PROJECT_ROOT/ecosystem.config.cjs"
