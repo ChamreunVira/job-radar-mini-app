@@ -53,6 +53,12 @@ tar -xzf "$archive" -C "$release_dir"
 test -f "$release_dir/server/dist/index.js"
 test -f "$release_dir/server/dist/migrate.js"
 
+node_version="$(node -p 'process.versions.node')"
+if ! node -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit((major === 22 && minor >= 17) || major === 24 || major >= 26 ? 0 : 1)'; then
+  echo "Unsupported Node.js $node_version. @sparticuz/chromium supports Node.js ^22.17, ^24, or >=26; upgrade /usr/bin/node before deploying." >&2
+  exit 1
+fi
+
 install -m 0644 "$release_dir/package.json" "$PROJECT_ROOT/package.json"
 install -m 0644 "$release_dir/package-lock.json" "$PROJECT_ROOT/package-lock.json"
 npm ci --prefix "$PROJECT_ROOT" --omit=dev --workspace=server --include-workspace-root=false --no-audit --no-fund

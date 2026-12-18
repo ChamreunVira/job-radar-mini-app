@@ -2,6 +2,9 @@
   "name": "job-alert-bot",
   "private": true,
   "description": "Telegram bot + Mini App that collects internship and junior IT jobs and alerts students.",
+  "engines": {
+    "node": "^22.17.0 || ^24.0.0 || >=26.0.0"
+  },
   "workspaces": ["server", "web"],
   "scripts": {
     "dev:server": "npm run dev -w server",

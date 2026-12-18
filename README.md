@@ -180,6 +180,8 @@ The root `vercel.json` builds the Vite app from `web/`, serves its SPA entry poi
 
 The `Backend CI/CD` workflow runs the server tests and TypeScript build for pull requests and pushes that change backend files. A push to `main` deploys a versioned backend release to `/var/www/job-portal`, applies pending database migrations, restarts `job-alert-bot` under PM2, and checks that the API responds. The EC2 `.env` stays on the instance.
 
+The backend runtime requires Node.js `^22.17`, `^24`, or `>=26` because the JavaScript-rendered scraper uses `@sparticuz/chromium`. Deployment checks `/usr/bin/node` and stops with an actionable error if the host runtime is unsupported.
+
 Add the repository Actions secret `EC2_SSH_KEY` with the EC2 private key. You can set it with `gh secret set EC2_SSH_KEY < /path/to/key-aws.perm`, or add it under **Settings → Secrets and variables → Actions** on GitHub. The host, user, and pinned EC2 host keys are kept in the workflow/repository configuration.
 
 ### Telegram Serverless
