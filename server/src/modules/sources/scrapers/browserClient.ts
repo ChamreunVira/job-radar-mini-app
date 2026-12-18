@@ -1,9 +1,19 @@
 import { assertPathAllowed } from "./httpClient";
 import { isIP } from "node:net";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
 
 const USER_AGENT = "JobAlertBot/1.0 (student project; respects robots.txt)";
 const NAVIGATION_TIMEOUT_MS = 25_000;
 const SELECTOR_TIMEOUT_MS = 15_000;
+
+type InterceptedRequest = {
+  method(): string;
+  resourceType(): string;
+  url(): string;
+  abort(): Promise<void>;
+  continue(): Promise<void>;
+};
 
 function isPrivateHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
@@ -29,9 +39,14 @@ function isPrivateHostname(hostname: string): boolean {
 /** Loads JavaScript-rendered pages for sites whose listing cards are absent from raw HTML. */
 export async function fetchRenderedPage(url: string, waitForSelector: string): Promise<string> {
   await assertPathAllowed(url);
+  // Resolve from the backend's runtime directory. Production runs versioned code under
+  // releases/ while its production dependencies live at the deployment root.
+  const requireFromRuntime = createRequire(`${process.cwd()}/package.json`);
+  const chromiumEntry = pathToFileURL(requireFromRuntime.resolve("@sparticuz/chromium")).href;
+  const puppeteerEntry = pathToFileURL(requireFromRuntime.resolve("puppeteer-core")).href;
   const [{ default: chromium }, { default: puppeteer }] = await Promise.all([
-    import("@sparticuz/chromium"),
-    import("puppeteer-core"),
+    import(chromiumEntry),
+    import(puppeteerEntry),
   ]);
   const browser = await puppeteer.launch({
     args: await puppeteer.defaultArgs({ args: chromium.args, headless: "shell" }),
@@ -43,7 +58,7 @@ export async function fetchRenderedPage(url: string, waitForSelector: string): P
     const page = await browser.newPage();
     await page.setUserAgent(USER_AGENT);
     await page.setRequestInterception(true);
-    page.on("request", (request) => {
+    page.on("request", (request: InterceptedRequest) => {
       void (async () => {
         const resourceType = request.resourceType();
         if (request.method() !== "GET" || ["image", "font", "media"].includes(resourceType)) {

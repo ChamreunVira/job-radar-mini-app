@@ -66,6 +66,11 @@ npm ci --prefix "$PROJECT_ROOT" --omit=dev --workspace=server --include-workspac
 ln -sfn "$PROJECT_ROOT/node_modules" "$release_dir/server/node_modules"
 install -m 0644 "$release_dir/deploy/ecosystem.config.cjs" "$PROJECT_ROOT/ecosystem.config.cjs"
 
+if ! (cd "$release_dir/server" && node --input-type=module -e 'await import("@sparticuz/chromium"); await import("puppeteer-core")'); then
+  echo "The release cannot resolve its Chromium scraper dependencies from $release_dir/server." >&2
+  exit 1
+fi
+
 node --env-file="$SERVER_DIR/.env" "$release_dir/server/dist/migrate.js"
 
 ln -sfn "$release_dir" "$PROJECT_ROOT/current.next"
